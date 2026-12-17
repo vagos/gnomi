@@ -24,5 +24,3 @@ jobs:
           file: etc/Dockerfile
           push: false
           tags: gnomi:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max

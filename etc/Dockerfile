@@ -1,9 +1,8 @@
 FROM archlinux:latest
 
-ENV DEBIAN_FRONTEND=noninteractive
-RUN useradd -m -G wheel -s /bin/zsh user && echo "tester ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+RUN pacman -Syu --noconfirm sudo zsh
+RUN useradd -m -G wheel -s /bin/zsh user && echo "user ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+USER user
 WORKDIR /home/user
-COPY gnomi.sh /home/tester/gnomi.sh
-RUN chmod +x /home/tester/gnomi.sh
-USER tester
-RUN /home/tester/gnomi.sh
+COPY gnomi.sh .
+RUN set -o pipefail; sudo bash gnomi.sh 2>&1 | tee /tmp/gnomi.log && ! grep "Might have failed" /tmp/gnomi.log

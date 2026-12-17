@@ -27,7 +27,7 @@
 ,git-bug,utility for managing bugs in git
 ,git-crypt,utility for encrypting files in git
 ,gnome-keyring,utility for managing passwords
-,gnu-netcat,netcat alternative
+,openbsd-netcat,netcat alternative
 ,go,the go programming language
 ,gst-libav,video codec
 ,gtk2,gtk2 toolkit
@@ -39,7 +39,7 @@
 ,irssi,irc client
 ,lazygit,sane git interface
 ,lf,terminal file manager/explorer
-,libertinus-font,font
+,otf-libertinus,font
 ,light,backlight control tool
 ,luarocks,package manager for lua
 ,maim,screenshot tool
@@ -62,15 +62,14 @@
 ,npm,package manager for nodejs
 ,otb-unifont,unicode font for extra symbols
 ,pass,password manager
-,passmenu,dmenu interface for pass
 ,picom,terminal compositor
 ,playerctl,mpris media player controller
 ,python-adblock,adblocker
-,python-neovim,python binding library for neovim
+,python-pynvim,python binding library for neovim
 ,python-z3-solver,python binding library to the z3 theorem prover
 ,qutebrowser,web browser with vim keybindings
 ,ripgrep,grep alternative
-,rpcs3,ps3 emulator
+A,rpcs3-bin,ps3 emulator
 ,rsync,tool for syncing files between computers
 ,ruby,programming language
 ,rust,programming language
@@ -79,14 +78,13 @@
 ,sxhkd,tool for setting global hotkeys
 ,sxiv,simple x image viewer
 ,task,task manager
-,texlive,latex distribution
+,texlive-meta,latex distribution
 ,tmux,terminal emulator
 ,translate-shell,cli translator
 ,ttf-ms-fonts,font
-,unifont-otb,extra glyphs
 ,unzip,tool for extracting zip files
 ,urbit,runtime for urbit
-,vidir,edit directories using your $EDITOR
+,moreutils,edit directories using your $EDITOR
 ,w3m,terminal web browser
 ,wget,tool for downloading files
 ,wine,windows emulator
@@ -95,24 +93,23 @@
 ,xorg-server,the graphical server
 ,xorg-xinit,start the graphical server
 ,xwallpaper,wallpaper manager
-,xwiininfo,another tool for getting window information
+,xorg-xwininfo,another tool for getting window information
 ,zathura,pdf viewer
 ,zathura-pdf-mupdf,
 ,zoxide,cd alternative
 ,pup,cli html parser
 ,diff-so-fancy,git diff tool
 ,bibtex-tidy,bibtex formatter
-,dict,dictionary client
+,dictd,dictionary client
 ,tailscale,zero config vpn
-A,mimi-bachoseven-git,replacement to xdg-open
+A,mimi,replacement to xdg-open
 A,mopidy-bandcamp,bandcamp extension for mopidy
 A,mopidy-mpris,mpris extension for mopidy
-A,mopidy-soundcloud,soundcloud extension for mopidy
 A,mopidy-ytmusic-git,youtube music extension for mopidy
 A,nodejs-neovim,neovim nodejs plugin
-A,pipx,python package manager
+,python-pipx,python package manager
 A,rescrobbled-git,music scrobbler using dbus interface
 A,xbanish,tool that hides the mouse cursor when typing
-A,xxd-standalone,tool for converting files to hex
+,tinyxxd,tool for converting files to hex
 P,neovim-remote,neovim remote plugin
 ,openai-codex-bin,LLM-based programming assistant

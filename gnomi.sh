@@ -5,27 +5,28 @@ script_name="gnomi"
 
 function usage ()
 {
-    echo "Usage :  $0 [options]
+    echo "Usage: $0 [options]
 
     Options:
-    -h|help       Display this message
-    -v|version    Display script version
-    -p|programs   Set a .csv file to install programs from
-    -d|dotfiles   Set a repository to install dotfiles from"
+    -h  Display this message
+    -v  Display script version
+    -p  Set a .csv file to install programs from
+    -d  Set a repository to install dotfiles from"
 }
 
 #-----------------------------------------------------------------------
 #  Handle command line arguments
 #-----------------------------------------------------------------------
 
-while getopts ":p:d:h:v" opt; do
+while getopts ":p:d:hv" opt; do
   case ${opt} in
 
     h) usage; exit 0 ;;
     v) echo "$0 $script_version"; exit 0 ;;
-    d) dotfiles=${OPTARG} && git ls-remote "$dotfiles" || exit 1 ;;
-    p) prgrmsfile=${OPTARGS} ;;
-    ?) echo -e "\nOption does not exist : ($OPTARG)\n"; usage && exit 1 ;;
+    d) dotfilesrepo=${OPTARG} && git ls-remote "$dotfilesrepo" > /dev/null || exit 1 ;;
+    p) prgrmsfile=${OPTARG}; [ -f "$prgrmsfile" ] && prgrmsfile=$(realpath "$prgrmsfile") ;;
+    :) echo -e "\nOption -$OPTARG needs a value\n"; usage; exit 1 ;;
+    \?) echo -e "\nOption does not exist : ($OPTARG)\n"; usage && exit 1 ;;
 
   esac
 done
@@ -62,8 +63,9 @@ basicinstall()
 refreshkeyrings()
 {
   echo "Refreshing Arch Keyring"
-  installpkg archlinux-keyring
-  pacman -Syy
+  grep -q "^\[multilib\]" /etc/pacman.conf || printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >> /etc/pacman.conf
+  pacman --noconfirm --needed -Sy archlinux-keyring &> /dev/null || error "Failed to refresh the keyring."
+  pacman --noconfirm -Su &> /dev/null || error "Failed to upgrade the system."
 }
 
 gitinstall()
@@ -80,7 +82,7 @@ aurhelperinstall()
 pipinstall()
 {
   [ -x "$(command -v "pipx")" ] || installpkg "python-pipx"
-  pipx install "$1" > /dev/null 2>&1
+  sudo -u "$name" -H pipx install "$1" > /dev/null 2>&1
 }
 
 manualinstall()
@@ -92,9 +94,9 @@ manualinstall()
   sudo -u "$name" makepkg --noconfirm -si || return 1
 }
 
-installprograms() # Install all the programs located in the programs file
+installprograms() # Install all the programs in the programs file
 {
-  ( [ -f "$prgrmsfile" ] &&  sed "/^#/d" < "$prgrmsfile" > /tmp/programs.csv ) || curl -sL "$prgrmsfile" | sed "/^#/d" > /tmp/programs.csv
+  ( [ -f "$prgrmsfile" ] && sed "/^#/d" < "$prgrmsfile" > /tmp/programs.csv ) || curl -sL "$prgrmsfile" | sed "/^#/d" > /tmp/programs.csv
   nprgrms=$(wc -l < /tmp/programs.csv) # number of programs to install
 
   while IFS=, read -r tag program comment; do
@@ -113,21 +115,24 @@ installprograms() # Install all the programs located in the programs file
 installdotfiles() # Install dotfiles with stow
 {
   echo "Installing dotfiles..."
-  [ -z "$3" ] && branch="main"
+  branch="$2"
+  [ -z "$branch" ] && branch="main"
   dtdir="/home/$name/.dotfiles"
   sudo -u "$name" git clone -b "$branch" --recurse-submodules "$1" "$dtdir" 
   cd "$dtdir" || error "Couldn't change to dotfiles directory"
 
   for dir in */; do
     printf "Installing dotfiles for %s\n" "${dir%/}"
-    stow "${dir%/}"
+    sudo -u "$name" -H stow "${dir%/}"
   done
 }
 
 
 changeperms()
 {
-  echo "$* #gnomi" >> /etc/sudoers
+  echo "$*" > /etc/sudoers.d/wheel
+  chmod 440 /etc/sudoers.d/wheel
+  visudo -cf /etc/sudoers.d/wheel > /dev/null || { rm /etc/sudoers.d/wheel; error "Invalid sudoers rule."; }
 }
 
 usersetup()
@@ -159,7 +164,7 @@ extrainstalls()
 
   # Create home folders
   for dir in bin wrk etc var tmp; do 
-    mkdir -p /home/"$name"/$dir
+    sudo -u "$name" -H mkdir -p /home/"$name"/$dir
   done
 
   # Enable ssh

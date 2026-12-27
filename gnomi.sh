@@ -34,15 +34,15 @@ done
 [ -z "$dotfilesrepo" ] && dotfilesrepo="https://github.com/vagos/.dotfiles.git"
 [ -z "$prgrmsfile"   ] && prgrmsfile="https://raw.githubusercontent.com/vagos/gnomi/main/programs.csv"
 aurhelper="yay"
+logfile="/tmp/$script_name.log"
 
 #-----------------------------------------------------------------------
 #  Utility functions
 #-----------------------------------------------------------------------
 
-installpkg() { pacman --noconfirm --needed -S "$1" &> /dev/null; }
+installpkg() { pacman --noconfirm --needed -S "$1" &>> "$logfile"; }
 
 error() { printf "%s\n" "$1" >&2; exit 1; }
-warning() { printf "%s\n" "$1" >&2; }
 
 welcome() 
 {
@@ -64,8 +64,8 @@ refreshkeyrings()
 {
   echo "Refreshing Arch Keyring"
   grep -q "^\[multilib\]" /etc/pacman.conf || printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >> /etc/pacman.conf
-  pacman --noconfirm --needed -Sy archlinux-keyring &> /dev/null || error "Failed to refresh the keyring."
-  pacman --noconfirm -Su &> /dev/null || error "Failed to upgrade the system."
+  pacman --noconfirm --needed -Sy archlinux-keyring &>> "$logfile" || error "Failed to refresh the keyring."
+  pacman --noconfirm -Su &>> "$logfile" || error "Failed to upgrade the system."
 }
 
 gitinstall()
@@ -75,23 +75,23 @@ gitinstall()
 
 aurhelperinstall()
 {
-  sudo -u "$name" "$aurhelper" -S --noconfirm "$1" > /dev/null 2>&1
-  pacman -Qq | grep -q "^$1$" || warning "Might have failed to install $1"
+  sudo -u "$name" "$aurhelper" -S --noconfirm "$1" &>> "$logfile"
+  pacman -Qq | grep -q "^$1$" || error "Failed to install $1."
 }
 
 pipinstall()
 {
   [ -x "$(command -v "pipx")" ] || installpkg "python-pipx"
-  sudo -u "$name" -H pipx install "$1" > /dev/null 2>&1
+  sudo -u "$name" -H pipx install "$1" &>> "$logfile"
 }
 
 manualinstall()
 {
   sudo -u "$name" mkdir -p "$srcdir"
-  sudo -u "$name" git clone --depth 1 "https://aur.archlinux.org/$1.git" "$srcdir/$1"
+  sudo -u "$name" git clone --depth 1 "https://aur.archlinux.org/$1.git" "$srcdir/$1" &>> "$logfile"
   cd "$srcdir/$1" || error "Couldn't change to $1 directory"
 
-  sudo -u "$name" makepkg --noconfirm -si || return 1
+  sudo -u "$name" makepkg --noconfirm -si &>> "$logfile" || return 1
 }
 
 installprograms() # Install all the programs in the programs file
@@ -102,7 +102,7 @@ installprograms() # Install all the programs in the programs file
   while IFS=, read -r tag program comment; do
     n=$((n+1))
 
-    echo Installing: "$program": "$comment" "($n of $nprgrms)"
+    echo "Installing: $program: $comment ($n of $nprgrms)"
 
     case "$tag" in 
       "P") pipinstall "$program" ;;
@@ -118,12 +118,12 @@ installdotfiles() # Install dotfiles with stow
   branch="$2"
   [ -z "$branch" ] && branch="main"
   dtdir="/home/$name/.dotfiles"
-  sudo -u "$name" git clone -b "$branch" --recurse-submodules "$1" "$dtdir" 
+  sudo -u "$name" git clone -b "$branch" --recurse-submodules "$1" "$dtdir" &>> "$logfile"
   cd "$dtdir" || error "Couldn't change to dotfiles directory"
 
   for dir in */; do
-    printf "Installing dotfiles for %s\n" "${dir%/}"
-    sudo -u "$name" -H stow "${dir%/}"
+    echo "Installing dotfiles for ${dir%/}"
+    sudo -u "$name" -H stow "${dir%/}" &>> "$logfile"
   done
 }
 
@@ -132,12 +132,12 @@ changeperms()
 {
   echo "$*" > /etc/sudoers.d/wheel
   chmod 440 /etc/sudoers.d/wheel
-  visudo -cf /etc/sudoers.d/wheel > /dev/null || { rm /etc/sudoers.d/wheel; error "Invalid sudoers rule."; }
+  visudo -cf /etc/sudoers.d/wheel &>> "$logfile" || { rm /etc/sudoers.d/wheel; error "Invalid sudoers rule."; }
 }
 
 usersetup()
 {
-  echo "Seting up user $name"
+  echo "Setting up user $name"
 
   if ! id -u "$name" &> /dev/null; then
     error "Please create the user $name first and re-run $script_name."
@@ -160,24 +160,23 @@ extrainstalls()
   cd /home/"$name" || error "Couldn't change to home directory"
 
   # Install vim plugins
-  sudo -u "$name" nvim +'PlugInstall --sync' +qa # check if this is right 
+  echo "Installing vim plugins"
+  sudo -u "$name" -H nvim --headless +'PlugInstall --sync' +qa &>> "$logfile"
 
   # Create home folders
   for dir in bin wrk etc var tmp; do 
     sudo -u "$name" -H mkdir -p /home/"$name"/$dir
   done
 
-  # Enable ssh
-  systemctl start sshd.service
-  systemctl enable sshd.service
+  {
+    systemctl start sshd.service
+    systemctl enable sshd.service
+    systemctl start docker.service
+    systemctl enable docker.service
+    systemctl start tailscaled.service
+    systemctl enable tailscaled.service
+  } &>> "$logfile"
 
-  # Enable docker
-  systemctl start docker.service
-  systemctl enable docker.service
-
-  # Setup tailscale
-  systemctl start tailscaled.service
-  systemctl enable tailscaled.service
   tailscale up
 }
 
@@ -191,6 +190,9 @@ welcome
 [ "$EUID" -ne 0 ] && error "Please run as root."
 
 name=${SUDO_USER:-$(whoami)}
+
+: > "$logfile"
+echo "Logging to $logfile"
 
 usersetup || error "Failed to setup user."
 

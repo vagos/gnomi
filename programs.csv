@@ -5,6 +5,7 @@ A,mimi,replacement to xdg-open
 ,arbtt,time tracker
 ,audacity,audio editor
 ,bashmount,small cli helper for mounting external drives
+,bat,cat with syntax highlighting
 ,bc,caculator
 ,bear,compile_commands.json generator
 ,beets,music library organiser

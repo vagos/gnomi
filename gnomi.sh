@@ -23,7 +23,7 @@ while getopts ":p:d:hv" opt; do
 
     h) usage; exit 0 ;;
     v) echo "$0 $script_version"; exit 0 ;;
-    d) dotfilesrepo=${OPTARG} && git ls-remote "$dotfilesrepo" > /dev/null || exit 1 ;;
+    d) dotfilesrepo=${OPTARG} ;;
     p) prgrmsfile=${OPTARG}; [ -f "$prgrmsfile" ] && prgrmsfile=$(realpath "$prgrmsfile") ;;
     :) echo -e "\nOption -$OPTARG needs a value\n"; usage; exit 1 ;;
     \?) echo -e "\nOption does not exist : ($OPTARG)\n"; usage && exit 1 ;;
@@ -118,7 +118,7 @@ installdotfiles() # Install dotfiles with stow
   branch="$2"
   [ -z "$branch" ] && branch="main"
   dtdir="/home/$name/.dotfiles"
-  sudo -u "$name" git clone -b "$branch" --recurse-submodules "$1" "$dtdir" &>> "$logfile"
+  sudo -u "$name" git clone -b "$branch" --recurse-submodules "$1" "$dtdir" &>> "$logfile" || error "Couldn't clone $1."
   cd "$dtdir" || error "Couldn't change to dotfiles directory"
 
   for dir in */; do

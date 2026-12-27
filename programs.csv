@@ -1,4 +1,5 @@
 #SOURCE,NAME,DESCRIPTION
+A,mimi,replacement to xdg-open
 ,aerc,email client
 ,alacritty,terminal emulator
 ,arbtt,time tracker
@@ -80,6 +81,7 @@ A,rpcs3-bin,ps3 emulator
 ,task,task manager
 ,texlive-meta,latex distribution
 ,tmux,terminal emulator
+,tree-sitter-cli,parser builder for nvim-treesitter
 ,translate-shell,cli translator
 ,ttf-ms-fonts,font
 ,unzip,tool for extracting zip files
@@ -102,7 +104,6 @@ A,rpcs3-bin,ps3 emulator
 ,bibtex-tidy,bibtex formatter
 ,dictd,dictionary client
 ,tailscale,zero config vpn
-A,mimi,replacement to xdg-open
 A,mopidy-bandcamp,bandcamp extension for mopidy
 A,mopidy-mpris,mpris extension for mopidy
 A,mopidy-ytmusic-git,youtube music extension for mopidy

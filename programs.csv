@@ -9,6 +9,18 @@ A,mimi,replacement to xdg-open
 ,bc,caculator
 ,bear,compile_commands.json generator
 ,beets,music library organiser
+,python-pylast,python interface to last.fm
+,python-flask,python web framework
+,python-flask-cors,cross-origin resource sharing for flask
+,python-pyacoustid,python bindings for acoustid and chromaprint
+,chromaprint,audio fingerprinting library
+,python-discogs-client,python client for the discogs api
+,python-pillow,python imaging library
+,ffmpeg,audio and video converter
+,flac,free lossless audio codec tools
+,opus-tools,opus audio codec tools
+,sox,audio processing tool
+A,mp3val,mp3 file validator and fixer
 ,bind,dns tools
 ,bluetuith,tui bluetooth manager
 ,bluez,utility for bluetooth
@@ -80,9 +92,10 @@ A,rpcs3-bin,ps3 emulator
 ,sxhkd,tool for setting global hotkeys
 ,sxiv,simple x image viewer
 ,task,task manager
+,timew,command-line time tracker
 ,texlive-meta,latex distribution
 ,tmux,terminal emulator
-,tree-sitter-cli,parser builder for nvim-treesitter
+,tree-sitter-cli,parser generator tool
 ,translate-shell,cli translator
 ,ttf-ms-fonts,font
 ,unzip,tool for extracting zip files
@@ -110,6 +123,7 @@ A,mopidy-mpris,mpris extension for mopidy
 A,mopidy-ytmusic-git,youtube music extension for mopidy
 A,nodejs-neovim,neovim nodejs plugin
 ,python-pipx,python package manager
+,python-beautifulsoup4,python html and xml parser
 A,rescrobbled-git,music scrobbler using dbus interface
 A,xbanish,tool that hides the mouse cursor when typing
 ,tinyxxd,tool for converting files to hex

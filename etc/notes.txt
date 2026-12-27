@@ -1,10 +1,5 @@
-docker build -t gnomi .
-docker run --rm -it gnomi ./gnomi.sh
-
-to-do
------
-- fix Dockerfile
-
+docker build -f etc/Dockerfile -t gnomi .
+docker run --rm -it gnomi
 
 to-add
 -----

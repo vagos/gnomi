@@ -82,7 +82,7 @@ aurhelperinstall()
 pipinstall()
 {
   [ -x "$(command -v "pipx")" ] || installpkg "python-pipx"
-  sudo -u "$name" -H pipx install "$1" &>> "$logfile"
+  sudo -u "$name" -H pipx install "$1" &>> "$logfile" || error "Failed to install $1."
 }
 
 manualinstall()

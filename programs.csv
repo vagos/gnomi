@@ -51,6 +51,7 @@ A,mp3val,mp3 file validator and fixer
 ,highlight,universal sourcecode to formatted text converter
 ,i3-wm,window manager
 ,i3blocks,bar for i3
+,i3lock,screen locker
 ,imagemagick,image manipulation tool
 ,inetutils,set of network utilities
 ,irssi,irc client

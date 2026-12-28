@@ -150,6 +150,11 @@ usersetup()
 
   chown "$name":wheel /home/"$name"
 
+  # Create home folders
+  for dir in bin wrk etc var tmp; do 
+    sudo -u "$name" -H mkdir -p /home/"$name"/$dir
+  done
+
   export srcdir="/home/$name/.local/src" 
   mkdir -p "$srcdir" 
   chown -R "$name":wheel "$(dirname "$srcdir")"
@@ -162,11 +167,6 @@ extrainstalls()
   # Install vim plugins
   echo "Installing vim plugins"
   sudo -u "$name" -H nvim --headless +'PlugInstall --sync' +qa &>> "$logfile"
-
-  # Create home folders
-  for dir in bin wrk etc var tmp; do 
-    sudo -u "$name" -H mkdir -p /home/"$name"/$dir
-  done
 
   {
     systemctl start sshd.service

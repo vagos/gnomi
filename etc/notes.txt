@@ -1,6 +1,12 @@
 docker build -f etc/Dockerfile -t gnomi .
 docker run --rm -it gnomi
 
+to-do
+-----
+
+- automate private files: mail configs into the dotfiles (they hold no passwords),
+  password store in a private repo cloned with a new flag, gpg key as the only manual step
+
 to-add
 -----
 

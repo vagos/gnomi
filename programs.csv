@@ -108,6 +108,7 @@ A,rpcs3-bin,ps3 emulator
 ,wget,tool for downloading files
 ,wine,windows emulator
 ,xclip,tool for putting stuff into the clipboard
+,xscreensaver,screen saver and locker
 ,xdotool,tool for getting window information
 ,xorg-server,the graphical server
 ,xorg-xinit,start the graphical server

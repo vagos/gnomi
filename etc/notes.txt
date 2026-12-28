@@ -10,5 +10,4 @@ to-do
 to-add
 -----
 
-- xscreensaver + config
 - ssh, gpg keys

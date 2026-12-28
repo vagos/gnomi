@@ -214,5 +214,5 @@ extrainstalls
 
 echo "All done!"
 
-printf "- Copy your private files: ~/.password-store, your GPG key, ~/.config/isyncrc, ~/.notmuch-config and ~/.config/neomutt/accounts.\n"
-printf "- mbsync -a && notmuch new\n"
+echo "- Copy your private files: ~/.password-store, your GPG key, ~/.config/isyncrc, ~/.notmuch-config and ~/.config/neomutt/accounts."
+echo "- mbsync -a && notmuch new"

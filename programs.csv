@@ -1,6 +1,9 @@
 #SOURCE,NAME,DESCRIPTION
 A,mimi,replacement to xdg-open
-,aerc,email client
+,neomutt,terminal email client
+,isync,imap mailbox synchronizer
+,notmuch,email indexer and search tool
+A,abook,terminal address book
 ,alacritty,terminal emulator
 ,arbtt,time tracker
 ,audacity,audio editor

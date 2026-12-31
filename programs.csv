@@ -4,6 +4,8 @@ A,mimi,replacement to xdg-open
 ,isync,imap mailbox synchronizer
 ,notmuch,email indexer and search tool
 A,abook,terminal address book
+,khard,terminal address book for vcards
+,khal,terminal calendar
 ,alacritty,terminal emulator
 ,arbtt,time tracker
 ,audacity,audio editor

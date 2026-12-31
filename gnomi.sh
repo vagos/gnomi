@@ -11,19 +11,21 @@ function usage ()
     -h  Display this message
     -v  Display script version
     -p  Set a .csv file to install programs from
-    -d  Set a repository to install dotfiles from"
+    -d  Set a repository to install dotfiles from
+    -k  Set a GPG secret key to fill in the dotfiles secrets from ~/.password-store"
 }
 
 #-----------------------------------------------------------------------
 #  Handle command line arguments
 #-----------------------------------------------------------------------
 
-while getopts ":p:d:hv" opt; do
+while getopts ":p:d:k:hv" opt; do
   case ${opt} in
 
     h) usage; exit 0 ;;
     v) echo "$0 $script_version"; exit 0 ;;
     d) dotfilesrepo=${OPTARG} ;;
+    k) keyfile=$(realpath "${OPTARG}") ;;
     p) prgrmsfile=${OPTARG}; [ -f "$prgrmsfile" ] && prgrmsfile=$(realpath "$prgrmsfile") ;;
     :) echo -e "\nOption -$OPTARG needs a value\n"; usage; exit 1 ;;
     \?) echo -e "\nOption does not exist : ($OPTARG)\n"; usage && exit 1 ;;
@@ -118,7 +120,11 @@ installdotfiles() # Install dotfiles with stow
   branch="$2"
   [ -z "$branch" ] && branch="main"
   dtdir="/home/$name/.dotfiles"
-  sudo -u "$name" git clone -b "$branch" --recurse-submodules "$1" "$dtdir" &>> "$logfile" || error "Couldn't clone $1."
+  sudo -u "$name" GPG_TTY="$(tty)" git clone -b "$branch" --recurse-submodules \
+    -c filter.pass.clean=".bin/passfilter clean %f" \
+    -c filter.pass.smudge=".bin/passfilter smudge %f" \
+    -c filter.pass.required=true \
+    "$1" "$dtdir" &>> "$logfile" || error "Couldn't clone $1."
   cd "$dtdir" || error "Couldn't change to dotfiles directory"
 
   for dir in */; do
@@ -208,11 +214,16 @@ manualinstall "yay-bin" || error "Failed to install AUR helper."
 
 installprograms
 
+if [ -n "$keyfile" ]; then
+  echo "Importing GPG key..."
+  sudo -u "$name" -H gpg --batch --import < "$keyfile" &>> "$logfile" || error "Couldn't import $keyfile."
+fi
+
 installdotfiles "$dotfilesrepo"
 
 extrainstalls
 
 echo "All done!"
 
-echo "- Copy your private files: your GPG key and ~/.password-store."
+[ -z "$keyfile" ] && echo '- Fill in the dotfiles secrets after importing your GPG key: cd ~/.dotfiles && rm $(git ls-files ":(attr:filter=pass)") && git checkout .'
 echo "- mbsync -a && notmuch new"

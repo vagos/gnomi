@@ -172,16 +172,16 @@ extrainstalls()
   echo "Installing vim plugins"
   sudo -u "$name" -H nvim --headless +'PlugInstall --sync' +qa &>> "$logfile"
 
-  {
-    systemctl start sshd.service
-    systemctl enable sshd.service
-    systemctl start docker.service
-    systemctl enable docker.service
-    systemctl start tailscaled.service
-    systemctl enable tailscaled.service
-  } &>> "$logfile"
-
   tailscale up
+}
+
+enableservices() # Start the system services and turn on the user services for every user
+{
+  echo "Enabling services"
+  {
+    systemctl enable --now sshd docker tailscaled
+    systemctl --global enable arbtt-ttytrack.timer
+  } &>> "$logfile"
 }
 
 #-----------------------------------------------------------------------
@@ -219,6 +219,8 @@ if [ -n "$keyfile" ]; then
 fi
 
 installdotfiles "$dotfilesrepo"
+
+enableservices
 
 extrainstalls
 

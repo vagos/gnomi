@@ -66,6 +66,8 @@ refreshkeyrings()
 {
   echo "Refreshing Arch Keyring"
   grep -q "^\[multilib\]" /etc/pacman.conf || printf "\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n" >> /etc/pacman.conf
+  sed -Ei 's/^#(Color)$/\1/; s/^#(ParallelDownloads).*/\1 = 5/' /etc/pacman.conf
+  sed -Ei "s/^#?MAKEFLAGS=.*/MAKEFLAGS=\"-j$(nproc)\"/" /etc/makepkg.conf
   pacman --noconfirm --needed -Sy archlinux-keyring &>> "$logfile" || error "Failed to refresh the keyring."
   pacman --noconfirm -Su &>> "$logfile" || error "Failed to upgrade the system."
 }
@@ -211,6 +213,7 @@ changeperms "%wheel ALL=(ALL) NOPASSWD: ALL"
 
 echo "Installing the AUR helper..."
 manualinstall "yay-bin" || error "Failed to install AUR helper."
+sudo -u "$name" -H yay -Y --devel --save &>> "$logfile"
 
 installprograms
 

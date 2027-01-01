@@ -8,6 +8,7 @@ A,abook,terminal address book
 ,khal,terminal calendar
 ,alacritty,terminal emulator
 ,arbtt,time tracker
+G,https://github.com/vagos/arbtt-ttytrack.git,terminal activity for arbtt
 ,audacity,audio editor
 ,bashmount,small cli helper for mounting external drives
 ,bat,cat with syntax highlighting

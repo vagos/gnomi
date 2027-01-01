@@ -72,11 +72,6 @@ refreshkeyrings()
   pacman --noconfirm -Su &>> "$logfile" || error "Failed to upgrade the system."
 }
 
-gitinstall()
-{
-   error "Not implemented."
-}
-
 aurhelperinstall()
 {
   sudo -u "$name" "$aurhelper" -S --noconfirm "$1" &>> "$logfile"
@@ -89,11 +84,12 @@ pipinstall()
   sudo -u "$name" -H pipx install "$1" &>> "$logfile" || error "Failed to install $1."
 }
 
-manualinstall()
+gitinstall() # Build and install the PKGBUILD in a git repository
 {
+  dir="$srcdir/$(basename "$1" .git)"
   sudo -u "$name" mkdir -p "$srcdir"
-  sudo -u "$name" git clone --depth 1 "https://aur.archlinux.org/$1.git" "$srcdir/$1" &>> "$logfile"
-  cd "$srcdir/$1" || error "Couldn't change to $1 directory"
+  sudo -u "$name" git clone --depth 1 "$1" "$dir" &>> "$logfile"
+  cd "$dir" || error "Couldn't change to $dir"
 
   sudo -u "$name" makepkg --noconfirm -si &>> "$logfile" || return 1
 }
@@ -110,6 +106,7 @@ installprograms() # Install all the programs in the programs file
 
     case "$tag" in 
       "P") pipinstall "$program" ;;
+      "G") gitinstall "$program" ;;
       *) aurhelperinstall "$program"   ;;
     esac
 
@@ -134,7 +131,6 @@ installdotfiles() # Install dotfiles with stow
     sudo -u "$name" -H stow "${dir%/}" &>> "$logfile"
   done
 }
-
 
 changeperms()
 {
@@ -212,7 +208,7 @@ basicinstall
 changeperms "%wheel ALL=(ALL) NOPASSWD: ALL"
 
 echo "Installing the AUR helper..."
-manualinstall "yay-bin" || error "Failed to install AUR helper."
+gitinstall "https://aur.archlinux.org/yay-bin.git" || error "Failed to install AUR helper."
 sudo -u "$name" -H yay -Y --devel --save &>> "$logfile"
 
 installprograms
